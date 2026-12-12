@@ -42,8 +42,8 @@ not continued here.
 ### Keeping versions in sync
 
 The version field in Project.toml is the single source of truth. Update the
-"Version history" section of the documentation in the same change that bumps it,
-so the two never drift.
+"Version history" page of the documentation (`docs/src/history.md`) in the same
+change that bumps it, so the two never drift.
 
 ## Naming conventions
 
@@ -69,3 +69,36 @@ docstrings, all mathematics is written as LaTeX inside double backticks;
 Unicode glyphs (𝔸¹, ℚ, ...) are used only in code comments, not in docstrings.
 In documentation pages, inline math uses double backticks and display math uses
 fenced math blocks; the dollar-sign delimiters are not used.
+
+## Where documentation goes
+
+The manual's sources are in `docs/src`, and its sidebar is the `pages` list in
+`docs/make.jl`. Each category of the sidebar is a folder:
+
+- `guide/` — how to use the package. Conventions that hold throughout, and one
+  page for each feature that needs explanation or worked examples beyond its
+  docstrings (a new kind of base field, a new mode of computation).
+- `reference/` — the docstrings of the exported functions, one page per task.
+  Each page collects docstrings with an `@autodocs` block whose `Pages` list
+  names source files. A new source file goes in the `Pages` list of the page
+  for its task; if a file also holds docstrings that belong on another page,
+  list its exported functions by name in a `@docs` block instead.
+- `internals/` — internal functions that implement the algorithms of a paper,
+  one page per paper, in the order and numbering of the paper. Create the
+  category with its first page.
+
+Outside the folders:
+
+- `index.md` is the Home page: installation, a quick start, and "How this
+  manual is organized", which names every page.
+- `references.md` is the bibliography. Every citation key used in a docstring
+  or a source comment has an entry there.
+- `history.md` is the version history (see "Keeping versions in sync").
+
+To add a page, put it in its folder, add it to `pages` in `docs/make.jl` under
+its category, and add it to "How this manual is organized" on the Home page.
+Pages link to each other by heading, with `[Heading](@ref)`, not by file path.
+
+The build fails if an exported name has no docstring in the manual
+(`checkdocs = :exports`). Build the manual locally, as described in the README,
+before opening a pull request that changes it.

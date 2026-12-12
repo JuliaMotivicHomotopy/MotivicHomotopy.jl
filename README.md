@@ -102,9 +102,17 @@ Which arithmetic runs is determined by the base field:
 | ℂ | stable degrees are rank-only and come from the exact computation; unstable degrees are computed numerically via HomotopyContinuation.jl |
 
 See the documentation for the [released version](https://JuliaMotivicHomotopy.github.io/MotivicHomotopy.jl/stable/)
-or the [development version](https://JuliaMotivicHomotopy.github.io/MotivicHomotopy.jl/dev/)
-for the full API reference, conventions (e.g. `==` is literal Gram-matrix
-equality; mathematical equality is `is_isomorphic_form`), and version history.
+or the [development version](https://JuliaMotivicHomotopy.github.io/MotivicHomotopy.jl/dev/).
+It is organized into a guide (conventions and base fields), a reference of
+every exported function grouped by task, a bibliography, and the version
+history. To build it locally, run
+
+```sh
+julia --project=docs -e 'using Pkg; Pkg.develop(path="."); Pkg.instantiate()'
+julia --project=docs docs/make.jl
+```
+
+from the repository root and open `docs/build/index.html`.
 
 ## Relation to the Macaulay2 package
 
