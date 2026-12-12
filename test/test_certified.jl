@@ -86,6 +86,11 @@ end
     end
 end
 
+@testset "certified CC unstable degrees: non-pointed input" begin
+    # deg f <= deg g after cancellation: not a pointed rational function
+    @test_throws "not pointed" global_unstable_A1_degree(x - 1, x^2 + 1; certify = true)
+end
+
 @testset "certified CC unstable degrees: divergence guard" begin
     # near-common root: the tolerance reading cancels 1 against 1+1e-8 (rank
     # 1), the exact reading has a trivial gcd (rank 2)

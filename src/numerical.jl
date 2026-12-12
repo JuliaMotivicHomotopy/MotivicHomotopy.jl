@@ -123,7 +123,7 @@ function _certified_reduced_pair(f::HC.Expression, g::HC.Expression, var,
     # lc(g) / lc(f) of the ORIGINAL polynomials after cancellation (see `lcg`
     # in the default bodies).
     isone(leading_coefficient(common)) ||
-        error("internal error: expected a monic gcd")
+        error("internal error: expected a monic gcd")  # COV_EXCL_LINE
     f_reduced = divexact(fK, common)
     g_reduced = divexact(gK, common)
     d = degree(f_reduced)
