@@ -9,7 +9,13 @@
 # expected values independently ("consistency"): trace forms by Newton's
 # identities, the determinant identity det = det(T)^n N(det M), the signature at
 # the real embeddings, the defining entries Tr(M[i, j] b_s b_t), and Hecke's
-# restriction of scalars.
+# restriction of scalars. The transfer over a finite field is checked against
+# Oscar's absolute trace, the étale algebra presenting the field, and the
+# discriminant rule of [KW17, Lemma 58, p. 29].
+#
+# [KW17] J. L. Kass and K. Wickelgren, *An arithmetic count of the lines on a
+# smooth cubic surface*, Compositio Math. 157 (2021), 677-709,
+# arXiv:1708.01175. Lemma and page numbers refer to arXiv version 1.
 #
 # Porting notes:
 # - multiplication_matrix uses M2's basis order (ascending standard monomials), so
@@ -218,6 +224,124 @@ end
     # trace form on 1, x, y, xy, from Tr(y^m) = 4, 0, 0, 0, 8, 0, 0 for m = 0..6
     @test transfer_gw(GWClass(matrix(L, 1, 1, [one(L)]))) ==
         GWClass(matrix(QQ, [4 0 0 0; 0 8 0 0; 0 0 0 8; 0 0 8 0]))
+end
+
+@testset "transfer_gw over finite fields (consistency)" begin
+    # A finite field L over its base field k is a finite étale k-algebra, and
+    # transfer_gw takes Oscar's trace tr and basis basis(L). Each value is
+    # checked against a route other than that one: the entries
+    # absolute_tr(d b_s b_t) placed by hand on the powers b_s of the generator,
+    # the étale algebra k[t]/(f) presenting L, whose transfer is built from
+    # multiplication matrices, or the discriminant rule of
+    # [KW17, Lemma 58, p. 29].
+    F7 = GF(7)
+
+    # GF(7^4) over GF(7). The base field is the object GF(7), and entry (s, t)
+    # of the Gram matrix of tr<d> is absolute_tr(d b_s b_t) on the power basis
+    # b_s = g^(s - 1) of the generator g.
+    E = GF(7, 4)
+    g = gen(E)
+    power_basis = [g^(s - 1) for s in 1:4]
+    for d in (one(E), g, g + 3, 2 * g^3 + g + 5)
+        G = gw_matrix(transfer_gw(GWClass(matrix(E, 1, 1, [d]))))
+        @test base_ring(G) === F7
+        @test G == matrix(F7, 4, 4, [absolute_tr(d * power_basis[s] * power_basis[t])
+                                     for s in 1:4 for t in 1:4])
+    end
+
+    # At rank 2, block (i, j) is absolute_tr(B[i, j] b_s b_t), and the étale
+    # algebra F7[x]/(f) presenting GF(7^4), with f the defining polynomial of g,
+    # gives the same matrix. An element is given by its coordinates c on the
+    # power basis, in E and in the algebra.
+    S, (x,) = polynomial_ring(F7, ["x"])
+    A, _ = quo(S, ideal(S, [defining_polynomial(E)(x)]))
+    in_E(c) = sum(F7(c[s]) * power_basis[s] for s in 1:4)
+    in_A(c) = A(sum(F7(c[s]) * x^(s - 1) for s in 1:4))
+    entry_11, entry_12, entry_22 = [1, 0, 0, 0], [3, 1, 0, 0], [0, 2, 0, 5]
+    B_E = matrix(E, 2, 2, [in_E(entry_11), in_E(entry_12), in_E(entry_12), in_E(entry_22)])
+    B_A = matrix(A, 2, 2, [in_A(entry_11), in_A(entry_12), in_A(entry_12), in_A(entry_22)])
+    G = gw_matrix(transfer_gw(GWClass(B_E)))
+    @test G == gw_matrix(transfer_gw(GWClass(B_A)))
+    expected = zero_matrix(F7, 8, 8)
+    for i in 1:2, j in 1:2, s in 1:4, t in 1:4
+        expected[(i - 1) * 4 + s, (j - 1) * 4 + t] =
+            absolute_tr(B_E[i, j] * power_basis[s] * power_basis[t])
+    end
+    @test G == expected
+
+    # [KW17, Lemma 58, p. 29], for an extension F_{q^a}/F_q of odd characteristic
+    # and a unit u of F_{q^a}: the discriminant of tr<u>, the determinant of a
+    # Gram matrix up to squares, is a square in F_q exactly when a is odd and u
+    # is a square, or a is even and u is not a square. Every unit for a <= 2 and
+    # ten fixed units for a = 3, 4, over q = 5 and q = 7, one of each class
+    # mod 4. GF(q, 1) is GF(q), its own base field, where the transfer is the
+    # identity.
+    for q in (5, 7), a in 1:4
+        L = GF(q, a)
+        units = a <= 2 ? [u for u in L if !is_zero(u)] : [gen(L)^e for e in 0:9]
+        # squares and nonsquares both occur, so both cases of the rule are run
+        @test any(is_square, units) && !all(is_square, units)
+        for u in units
+            G = gw_matrix(transfer_gw(GWClass(matrix(L, 1, 1, [u]))))
+            @test base_ring(G) === GF(q)
+            @test nrows(G) == a
+            @test is_square(det(G)) == (isodd(a) == is_square(u))
+        end
+    end
+
+    # A relative extension L = E(s), s^2 = o, of E = GF(49), made by
+    # finite_field from a polynomial over E: the transfer lands over E, its base
+    # field. On the basis 1, s, tr<1> is diag(Tr 1, Tr s^2) = diag(2, 2o), and
+    # each transfer agrees with the étale algebra E[y]/(y^2 - o). Transferring
+    # again reaches GF(7), along L/GF(7) of degree 4, where the rule of
+    # [KW17, Lemma 58, p. 29] applies with a = 4.
+    E = GF(7, 2)
+    o = gen(E)
+    @test !is_square(o)
+    Ez, z = E["z"]
+    L, s = finite_field(z^2 - o, "s")
+    @test base_field(L) === E
+    @test gw_matrix(transfer_gw(GWClass(matrix(L, 1, 1, [one(L)])))) ==
+          matrix(E, 2, 2, [E(2), E(0), E(0), 2 * o])
+    Ey, (y,) = polynomial_ring(E, ["y"])
+    A, _ = quo(Ey, ideal(Ey, [y^2 - o]))
+    for (c0, c1) in ((E(1), E(0)), (E(3), o), (o + 1, E(2)), (E(0), E(1)))
+        u_L = L(c0) + L(c1) * s
+        u_A = A(c0) + A(c1) * A(y)
+        G = gw_matrix(transfer_gw(GWClass(matrix(L, 1, 1, [u_L]))))
+        @test base_ring(G) === E
+        @test G == gw_matrix(transfer_gw(GWClass(matrix(A, 1, 1, [u_A]))))
+        down = gw_matrix(transfer_gw(transfer_gw(GWClass(matrix(L, 1, 1, [u_L])))))
+        @test base_ring(down) === F7
+        @test nrows(down) == 4
+        @test is_square(det(down)) == !is_square(u_L)
+    end
+
+    # The same rule over the base GF(9), which is not a prime field: L = GF(9)(s)
+    # with s^2 a nonsquare of GF(9), every unit, a = 2.
+    E = GF(3, 2)
+    o = gen(E)
+    @test !is_square(o)
+    Ez, z = E["z"]
+    L, s = finite_field(z^2 - o, "s")
+    for u in L
+        is_zero(u) && continue
+        G = gw_matrix(transfer_gw(GWClass(matrix(L, 1, 1, [u]))))
+        @test base_ring(G) === E
+        @test is_square(det(G)) == !is_square(u)
+    end
+
+    # GF(7) is its own base field in Oscar, and there the transfer is the
+    # identity.
+    @test base_field(F7) === F7
+    beta = GWClass(matrix(F7, 2, 2, [1, 2, 2, 5]))
+    @test transfer_gw(beta) == beta
+
+    # Nemo's other finite field types, such as that of Native.GF(7, 2), are
+    # refused by transfer_gw.
+    @test_throws "FqField" transfer_gw(GWClass(matrix(Native.GF(7, 2), 1, 1, [1])))
+    # Characteristic 2 is refused when the class is built.
+    @test_throws "characteristic not 2" GWClass(matrix(GF(2, 2), 1, 1, [1]))
 end
 
 @testset "M2 Test 36 — unstable degrees over QQ (literal + class-level)" begin

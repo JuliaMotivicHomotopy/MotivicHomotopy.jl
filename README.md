@@ -15,7 +15,7 @@
 
 A Julia package for computing local and global 𝔸¹-Brouwer degrees
 and studying the symmetric bilinear forms they produce, over ℚ,
-finite fields of odd characteristic, ℝ, and ℂ.
+finite fields of odd characteristic, number fields, ℝ, and ℂ.
 
 The 𝔸¹-Brouwer degree of an endomorphism of affine space with
 isolated zeros is a class in the Grothendieck–Witt ring GW(k) of
@@ -41,6 +41,10 @@ k^×-scalar.
   computed via the multivariate Bézoutian bilinear form.
 - **Finite étale algebras** — multiplication matrices, trace and norm, and the
   transfer map GW(L) → GW(k) along a finite étale extension.
+- **Number fields** — forms over a number field K: invariants at the places
+  of K (signatures, Hilbert symbols, Hasse invariants, local anisotropic
+  dimensions), isometry testing, and the anisotropic part and Witt
+  decomposition by the algorithms of Koprowski and Rothkegel.
 
 ## Installation
 
@@ -98,14 +102,16 @@ Which arithmetic runs is determined by the base field:
 | Base field | Computation |
 |---|---|
 | ℚ and 𝔽_q (odd q) | exact, via Oscar |
+| number fields (`AbsSimpleNumField`) | exact, via Oscar/Hecke; forms and their invariants (anisotropic parts assume GRH) |
 | ℝ | compute over ℚ and base-change the resulting Gram matrix (`Matrix{Float64}` represents forms over ℝ) |
 | ℂ | stable degrees are rank-only and come from the exact computation; unstable degrees are computed numerically via HomotopyContinuation.jl |
 
 See the documentation for the [released version](https://JuliaMotivicHomotopy.github.io/MotivicHomotopy.jl/stable/)
 or the [development version](https://JuliaMotivicHomotopy.github.io/MotivicHomotopy.jl/dev/).
-It is organized into a guide (conventions and base fields), a reference of
-every exported function grouped by task, a bibliography, and the version
-history. To build it locally, run
+It is organized into a guide (conventions and base fields, forms over number
+fields), a reference of every exported function grouped by task, internals
+(the Koprowski–Rothkegel algorithms), a bibliography, and the version history.
+To build it locally, run
 
 ```sh
 julia --project=docs -e 'using Pkg; Pkg.develop(path="."); Pkg.instantiate()'

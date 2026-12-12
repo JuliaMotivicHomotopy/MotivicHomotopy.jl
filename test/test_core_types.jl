@@ -216,3 +216,67 @@ end
     @test_throws ErrorException GWClass(matrix(QQ, [1 1; 1 1]))      # degenerate
     @test_throws ErrorException GWClass(matrix(GF(2), [0 1; 1 0]))   # characteristic 2
 end
+
+@testset "Well-definedness of diagonal Gram matrices (product of the diagonal)" begin
+    # No M2 TEST block covers these. A square diagonal Gram matrix over an exact
+    # ring is checked through the product of its diagonal, any other through
+    # symmetry and det.
+    gw_err = ErrorException(MotivicHomotopy._GW_ERR)
+    Qx, x = polynomial_ring(QQ, "x")
+    K, s = number_field(x^2 - 2, "s")
+    F7 = GF(7)
+    Rt, (t,) = polynomial_ring(QQ, ["t"])
+    E, _ = quo(Rt, ideal(Rt, [t^2 - 1]))     # finite étale, and (1 + t)(1 - t) = 0
+
+    nonzero_product = [
+        diagonal_matrix(QQ, [QQ(2), QQ(-3), QQ(1//5)]),
+        diagonal_matrix(K, [K(1), s, 1 - s]),
+        diagonal_matrix(F7, [F7(1), F7(3), F7(6)]),
+        diagonal_matrix(E, [E(3), E(t)]),
+    ]
+    # 3 + 3t is a nonzero zero divisor: the product equals det here too.
+    zero_divisor_product = [diagonal_matrix(E, [E(1 + t), E(3)])]
+    zero_product = [
+        diagonal_matrix(QQ, [QQ(2), QQ(0), QQ(1//5)]),
+        diagonal_matrix(K, [K(1), K(0), s]),
+        diagonal_matrix(F7, [F7(1), F7(0), F7(6)]),
+        diagonal_matrix(E, [E(1 + t), E(0)]),
+        diagonal_matrix(E, [E(1 + t), E(1 - t)]),    # no zero entry, zero product
+    ]
+    for D in vcat(nonzero_product, zero_divisor_product, zero_product)
+        @test prod(diagonal(D); init = one(base_ring(D))) == det(D)
+    end
+    for D in nonzero_product
+        @test GWClass(D) isa GWClass
+    end
+    for D in zero_product
+        @test_throws gw_err GWClass(D)
+    end
+
+    # [1 1; 1 1] and [0 1; 1 0] are not diagonal, and the product of the
+    # diagonal is not their determinant: 1 against 0, and 0 against -1.
+    for R in (QQ, K, F7, E)
+        @test_throws gw_err GWClass(matrix(R, [1 2; 3 4]))   # not symmetric
+        @test_throws gw_err GWClass(matrix(R, [1 1; 1 1]))   # symmetric, singular
+        @test GWClass(matrix(R, [0 1; 1 0])) isa GWClass     # symmetric, nondegenerate
+        # is_diagonal holds on a non-square matrix that is zero off the diagonal
+        @test_throws gw_err GWClass(matrix(R, [1 0 0; 0 1 0]))
+        # the empty product is 1, the determinant of the 0 x 0 matrix
+        Z = zero_matrix(R, 0, 0)
+        @test prod(diagonal(Z); init = one(R)) == det(Z)
+        @test GWClass(Z) isa GWClass
+    end
+
+    # The base ring and its characteristic are checked on diagonal matrices too.
+    Rq, (q,) = polynomial_ring(QQ, ["q"])
+    N, _ = quo(Rq, ideal(Rq, [q^2]))         # not étale: q is nilpotent
+    F2 = GF(2)
+    @test_throws gw_err GWClass(diagonal_matrix(ZZ, [ZZ(1), ZZ(2)]))     # not a field
+    @test_throws gw_err GWClass(diagonal_matrix(N, [N(1), N(1 + q)]))    # not étale
+    @test_throws gw_err GWClass(diagonal_matrix(F2, [F2(1), F2(1)]))     # characteristic 2
+
+    # Over RDF the product of this diagonal is 0 * Inf = NaN, which is not zero;
+    # RDF is not exact, so the matrix is checked through det, which is 0.
+    RDF = AbstractAlgebra.RDF
+    @test_throws gw_err GWClass(matrix(RDF, [0.0 0.0; 0.0 Inf]))
+end

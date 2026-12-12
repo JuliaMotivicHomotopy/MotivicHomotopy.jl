@@ -19,6 +19,7 @@ makedocs(;
         "Home" => "index.md",
         "Guide" => [
             "Conventions and base fields" => "guide/conventions.md",
+            "Forms over number fields" => "guide/number_fields.md",
         ],
         "Reference" => [
             "Classes and ring operations" => "reference/classes.md",
@@ -27,6 +28,9 @@ makedocs(;
             "Étale algebras and transfer" => "reference/etale.md",
             "Arithmetic methods" => "reference/arithmetic.md",
             "Computing A¹-Brouwer degrees" => "reference/degrees.md",
+        ],
+        "Internals" => [
+            "Koprowski–Rothkegel algorithms" => "internals/koprowski_rothkegel.md",
         ],
         "Bibliography" => "references.md",
         "Version history" => "history.md",
