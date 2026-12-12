@@ -14,8 +14,8 @@ Which arithmetic runs is determined by the base field of the input.
 | ``\mathbb{F}_q``, ``q`` odd | `GF(p)`, `GF(p, d)`, `finite_field(...)` | exact |
 | number field ``K`` | `AbsSimpleNumField` (`quadratic_field`, `number_field(f)`, `Hecke.rationals_as_number_field()`) | exact; forms only, see [Forms over number fields](@ref) |
 | finite étale algebra over a field | quotient ring `k[x_1, …, x_n]/I` | exact; classes, ring operations, diagonalization and transfer |
-| ``\mathbb{R}`` | `Matrix{Float64}` Gram matrices; pass `Float64` where a base field is expected | floating point |
-| ``\mathbb{C}`` | `Matrix{ComplexF64}` Gram matrices; pass `ComplexF64` where a base field is expected | floating point |
+| ``\mathbb{R}`` | `Matrix{Float64}` Gram matrices; pass `Float64` where a base field is expected | floating point; exact with `certify = true` |
+| ``\mathbb{C}`` | `Matrix{ComplexF64}` Gram matrices; pass `ComplexF64` where a base field is expected | floating point; exact with `certify = true` |
 
 - The ``\mathbb{A}^1``-Brouwer degrees ([`global_A1_degree`](@ref),
   [`local_A1_degree`](@ref) and the unstable variants) are computed exactly
@@ -27,6 +27,9 @@ Which arithmetic runs is determined by the base field of the input.
   are the identity form of the algebra dimension. The *unstable* degrees,
   which carry a ``k^×``-scalar, are computed numerically from
   `HomotopyContinuation` expressions.
+- Functions that decide from floating-point input accept `certify = true`,
+  which reads the input exactly and computes every decision exactly over
+  ``\mathbb{Q}`` or ``\mathbb{Q}(i)``; see [Certified computation](@ref).
 - Non-simple number fields (`number_field([f, g])`) are rejected with an
   error naming the fix: convert with `simple_extension(K)` first.
 - Characteristic 2 is not supported.

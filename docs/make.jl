@@ -20,6 +20,7 @@ makedocs(;
         "Guide" => [
             "Conventions and base fields" => "guide/conventions.md",
             "Forms over number fields" => "guide/number_fields.md",
+            "Certified computation" => "guide/certified.md",
         ],
         "Reference" => [
             "Classes and ring operations" => "reference/classes.md",

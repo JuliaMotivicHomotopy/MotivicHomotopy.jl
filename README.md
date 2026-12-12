@@ -88,11 +88,15 @@ sum_decomposition_string(GWClass(QQ[1 2 3; 2 4 5; 3 5 6]))       # "H + <1>"
 ```
 
 The unstable degrees compute numerically over ℂ when given
-`HomotopyContinuation` expressions:
+`HomotopyContinuation` expressions; with `certify = true` they instead
+compute exactly over ℚ(i) from the coefficients read as exact Gaussian
+rationals, and error rather than guess when the exact and tolerance readings
+disagree:
 
 ```julia
 import HomotopyContinuation; HomotopyContinuation.@var x
-global_unstable_A1_degree((x-1)*(x-2)*(x-3), (x-1)*(x-4))
+global_unstable_A1_degree((x-1)*(x-2)*(x-3), (x-1)*(x-4))                 # scalar -1.9999999999999987…
+global_unstable_A1_degree((x-1)*(x-2)*(x-3), (x-1)*(x-4); certify=true)   # scalar -2.0 exactly
 ```
 
 ## Base fields
@@ -103,14 +107,15 @@ Which arithmetic runs is determined by the base field:
 |---|---|
 | ℚ and 𝔽_q (odd q) | exact, via Oscar |
 | number fields (`AbsSimpleNumField`) | exact, via Oscar/Hecke; forms and their invariants (anisotropic parts assume GRH) |
-| ℝ | compute over ℚ and base-change the resulting Gram matrix (`Matrix{Float64}` represents forms over ℝ) |
-| ℂ | stable degrees are rank-only and come from the exact computation; unstable degrees are computed numerically via HomotopyContinuation.jl |
+| ℝ | compute over ℚ and base-change the resulting Gram matrix (`Matrix{Float64}` represents forms over ℝ); form-layer decisions accept `certify=true` for exact answers from the entries read as exact rationals |
+| ℂ | stable degrees are rank-only and come from the exact computation; unstable degrees are computed numerically via HomotopyContinuation.jl, or exactly over ℚ(i) with `certify=true` |
 
 See the documentation for the [released version](https://JuliaMotivicHomotopy.github.io/MotivicHomotopy.jl/stable/)
 or the [development version](https://JuliaMotivicHomotopy.github.io/MotivicHomotopy.jl/dev/).
 It is organized into a guide (conventions and base fields, forms over number
-fields), a reference of every exported function grouped by task, internals
-(the Koprowski–Rothkegel algorithms), a bibliography, and the version history.
+fields, certified computation), a reference of every exported function grouped
+by task, internals (the Koprowski–Rothkegel algorithms), a bibliography, and
+the version history.
 To build it locally, run
 
 ```sh

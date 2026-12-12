@@ -62,8 +62,13 @@ over ``\mathbb{C}`` they are just the identity form of the algebra dimension):
 
 ```julia
 import HomotopyContinuation; HomotopyContinuation.@var x
-global_unstable_A1_degree((x-1)*(x-2)*(x-3), (x-1)*(x-4))
+global_unstable_A1_degree((x-1)*(x-2)*(x-3), (x-1)*(x-4))                 # scalar -1.9999999999999987…
+global_unstable_A1_degree((x-1)*(x-2)*(x-3), (x-1)*(x-4); certify=true)   # scalar -2.0 exactly
 ```
+
+With `certify = true` the floating-point coefficients are read as the exact
+rationals they are and the computation is exact; see
+[Certified computation](@ref).
 
 ## How this manual is organized
 
@@ -71,7 +76,9 @@ global_unstable_A1_degree((x-1)*(x-2)*(x-3), (x-1)*(x-4))
   [Conventions and base fields](@ref) states what `==` means, how names are
   chosen, and what is computed over each base field;
   [Forms over number fields](@ref) explains places, invariants at places and
-  the anisotropic part over a number field, with a worked example.
+  the anisotropic part over a number field, with a worked example;
+  [Certified computation](@ref) describes the `certify = true` keyword, which
+  makes the decisions on floating-point input exact.
 - **Reference** — every exported function, grouped by task:
   [Classes and ring operations](@ref),
   [Building and decomposing forms](@ref),
