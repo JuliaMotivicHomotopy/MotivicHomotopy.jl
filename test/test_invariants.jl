@@ -33,6 +33,18 @@ end
     end
 end
 
+@testset "Hasse-Witt invariant: Hecke's hasse_invariant, not its witt_invariant" begin
+    # The class-level method reuses Hecke's hasse_invariant, the product over
+    # i < j. Hecke's witt_invariant is normalised differently, and the two
+    # differ on 4<1> + 2<-1> at 2.
+    D = [1, 1, 1, 1, -1, -1]
+    V = quadratic_space(QQ, diagonal_matrix(QQ, QQ.(D)))
+    @test hasse_witt_invariant(D, 2) == -1
+    @test hasse_witt_invariant(diagonal_form(QQ, D...), 2) == -1
+    @test hasse_invariant(V, 2) == -1
+    @test witt_invariant(V, 2) == 1
+end
+
 # ---------- rank / signature / discriminant / relevant primes ----------
 
 @testset "M2 Test 44 — getRank" begin
