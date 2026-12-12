@@ -50,7 +50,8 @@ releases listed below build on it.
     algebras, and [`diagonal_form`](@ref) over `Float64` accepts rationals.
     [`local_algebra_basis`](@ref) rejects an ideal that is not prime, and
     [`padic_valuation`](@ref) a modulus that is not prime.
-- **v1.1.0** — quadratic forms over number fields. Non-breaking.
+- **v1.1.0** — quadratic forms over number fields, and certified computation
+  over ``\mathbb{R}`` and ``\mathbb{C}``. Non-breaking.
   - Classes over an absolute simple number field ``K``
     (`AbsSimpleNumField`): construction, the ring operations,
     [`diagonal_class`](@ref) and [`gw_base_change`](@ref) from
@@ -69,6 +70,12 @@ releases listed below build on it.
   - [`transfer_gw`](@ref) accepts classes over number fields (absolute,
     relative and non-simple) and over finite fields, and transfers them to
     the base field along the trace.
+  - The keyword `certify = true` on the functions that decide from
+    floating-point input — the unstable degrees over ``\mathbb{C}`` and the
+    form layer on `Matrix{Float64}` / `Matrix{ComplexF64}` Gram matrices —
+    reads the input exactly and computes every decision exactly over
+    ``\mathbb{Q}`` or ``\mathbb{Q}(i)`` (see [Certified computation](@ref)).
+    The default, `certify = false`, leaves every computation unchanged.
   - New exports: `form_signatures`, `gw_base_change`,
     `local_anisotropic_dimension`, `local_hilbert_symbol`,
     `signed_discriminant`.
