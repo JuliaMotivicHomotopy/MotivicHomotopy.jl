@@ -204,7 +204,7 @@ end
 function _anisotropic_part(::NumberFieldKind, A::MatElem)
     M = gw_matrix(_anisotropic_part_nf(GWClass(_nondegenerate_part_diagonal(A))))
     is_diagonal(M) ||
-        error("internal error: the KR driver returned a non-diagonal Gram matrix")
+        error("internal error: the KR driver returned a non-diagonal Gram matrix")  # COV_EXCL_LINE
     diagonal_matrix(base_ring(M),
                     [_size_reduced_square_class_rep(M[i, i]) for i in 1:nrows(M)])
 end

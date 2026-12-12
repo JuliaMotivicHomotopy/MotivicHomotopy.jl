@@ -105,6 +105,15 @@ end
     # non-real field: no pairs
     @test isempty(MH._real_embeddings_with_intervals(K7))
 
+    # two disjoint balls closer than the finest cut tolerance (1e-48): no
+    # coarse rational separates them, so no intervals are returned and the
+    # caller raises the precision
+    R512 = ArbField(512)
+    ball1 = R512(1)
+    ball2 = R512(1) + R512(QQ(1, ZZ(10)^60))
+    @test !overlaps(ball1, ball2)
+    @test MH._isolating_intervals([ball1, ball2]) === nothing
+
     # Kmig: a Mignotte-type cubic (Eisenstein at 2) with two real roots near
     # 10^-10 about 10^-25 apart; their 64-bit enclosures overlap, so the
     # isolation has to raise the precision
@@ -169,6 +178,23 @@ end
     @test_throws "only implemented over QQ, finite fields, and number fields" signed_discriminant(GWClass([1.0 0.0; 0.0 2.0]))
     bns = GWClass(matrix(Kns, 2, 2, [Kns(1), Kns(0), Kns(0), Kns(2)]))
     @test_throws "simple_extension" signed_discriminant(bns)
+
+    # the QQ_p anisotropic dimension needs a class over QQ, and so do the QQ
+    # helpers behind anisotropic_dimension and is_isomorphic_form
+    qQ = diagonal_form(QQ, (1, 2))
+    qK = diagonal_form(K7, (1, 2))
+    @test_throws "not over QQ" anisotropic_dimension_qqp(diagonal_form(GF(5), (1, 2)), 3)
+    @test_throws "not over QQ" anisotropic_dimension_qqp(qK, 3)
+    @test_throws "not over QQ" MH._is_hyperbolic_qqp(qK, 3)
+    @test_throws "not over QQ" MH._anisotropic_dimension_qq(qK)
+    @test_throws "first input must have base field QQ" MH._is_isomorphic_form_qq(qK, qQ)
+    @test_throws "second input must have base field QQ" MH._is_isomorphic_form_qq(qQ, qK)
+
+    # invariants at a place of K need a class over K
+    P7 = prime_decomposition(maximal_order(K7), 2)[1][1]
+    @test_throws "requires a class over a number field" hasse_witt_invariant(qQ, P7)
+    @test_throws "requires a class over a number field" local_anisotropic_dimension(qQ, P7)
+    @test_throws "requires a class over a number field" MH._KRForm(qQ)
 end
 
 @testset "GW classes over K: construction, accessors, printing" begin

@@ -270,7 +270,7 @@ function _kr_algorithm_8_setup(beta::GWClass)
     negd = [sigma for (sigma, _) in kr.pairs if sign(d, sigma) < 0]
     for sigma in negd
         abs(form_signature(q, sigma)) == 2 ||
-            error("Algorithm 8: signature is not ±2 at an embedding with negative discriminant")
+            error("Algorithm 8: signature is not ±2 at an embedding with negative discriminant")  # COV_EXCL_LINE
     end
     (q = q, d = d, S = S, negd = negd)
 end
@@ -315,7 +315,7 @@ function _find_closing_prime(K::AbsSimpleNumField, S::Vector, negd::Vector, d,
             # reciprocity re-check: a solution through y uses it an odd
             # number of times, and the target at the fresh prime is trivial
             _hilbert_symbol_facelem(y, d, P, 0, cache) == 1 ||
-                error("closing-prime reciprocity check failed at $P")
+                error("closing-prime reciprocity check failed at $P")  # COV_EXCL_LINE
             return P
         end
         p = next_prime(p)
@@ -360,7 +360,7 @@ function _kr_algorithm_8_loop(q::GWClass, d, S::Vector, negd::Vector;
             # Step (6): the binary anisotropic part.
             qa = diagonal_form(K, (alpha, -alpha * d))
             anisotropic_dimension(qa) == 2 ||
-                error("Algorithm 8 postcondition failed: output is not anisotropic")
+                error("Algorithm 8 postcondition failed: output is not anisotropic")  # COV_EXCL_LINE
             return qa
         end
         # Step (5g), with a DEVIATION from the printed step. KR enlarge S

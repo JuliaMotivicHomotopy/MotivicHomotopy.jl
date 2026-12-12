@@ -235,10 +235,10 @@ function _disc_rep_normalized(d::AbsSimpleNumFieldElem, S::Vector)
     dp *= K(denominator(dp, OK))^2
 
     isone(denominator(dp, OK)) ||
-        error("_disc_rep_normalized postcondition failed: not integral")
+        error("_disc_rep_normalized postcondition failed: not integral")  # COV_EXCL_LINE
     for P in S
         iseven(valuation(dp, P) - valuation(d, P)) ||
-            error("_disc_rep_normalized postcondition failed: parity at $P")
+            error("_disc_rep_normalized postcondition failed: parity at $P")  # COV_EXCL_LINE
     end
     dp
 end

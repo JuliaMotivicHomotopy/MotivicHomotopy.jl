@@ -142,7 +142,7 @@ function _size_reduced_square_class_rep(a::AbsSimpleNumFieldElem)
     best = a
     for b in (content_rep, hecke_rep)
         is_square(a * b) ||
-            error("_size_reduced_square_class_rep postcondition failed: class changed")
+            error("_size_reduced_square_class_rep postcondition failed: class changed")  # COV_EXCL_LINE
         length(string(b)) < length(string(best)) && (best = b)
     end
     best
