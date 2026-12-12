@@ -50,3 +50,28 @@ releases listed below build on it.
     algebras, and [`diagonal_form`](@ref) over `Float64` accepts rationals.
     [`local_algebra_basis`](@ref) rejects an ideal that is not prime, and
     [`padic_valuation`](@ref) a modulus that is not prime.
+- **v1.1.0** — quadratic forms over number fields. Non-breaking.
+  - Classes over an absolute simple number field ``K``
+    (`AbsSimpleNumField`): construction, the ring operations,
+    [`diagonal_class`](@ref) and [`gw_base_change`](@ref) from
+    ``\mathbb{Q}`` to ``K``.
+  - Invariants at the places of ``K``: [`form_signatures`](@ref) and
+    [`form_signature`](@ref) at a real place, [`local_hilbert_symbol`](@ref)
+    and [`hasse_witt_invariant`](@ref) at finite and infinite places,
+    [`local_anisotropic_dimension`](@ref), [`relevant_primes`](@ref), and
+    [`signed_discriminant`](@ref), which is also new over ``\mathbb{Q}`` and
+    finite fields.
+  - Over ``K``: [`anisotropic_dimension`](@ref), [`gw_witt_index`](@ref),
+    the isotropy predicates, [`is_isomorphic_form`](@ref), and
+    [`anisotropic_part`](@ref), [`sum_decomposition`](@ref) and
+    [`sum_decomposition_string`](@ref) by the algorithms of Koprowski and
+    Rothkegel [KR21].
+  - [`transfer_gw`](@ref) accepts classes over number fields (absolute,
+    relative and non-simple) and over finite fields, and transfers them to
+    the base field along the trace.
+  - New exports: `form_signatures`, `gw_base_change`,
+    `local_anisotropic_dimension`, `local_hilbert_symbol`,
+    `signed_discriminant`.
+  - The manual is organized into a guide, a reference by task, internals,
+    a bibliography and the version history, and its pages have new
+    addresses.
