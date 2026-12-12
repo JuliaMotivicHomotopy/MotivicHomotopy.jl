@@ -68,6 +68,24 @@ end
     end
 end
 
+@testset "Diagonalization over QQ x QQ with the pivot from a later basis vector (consistency)" begin
+    # At y = -1 the form is [0 1; 1 -2]: e_1 and e_1 + e_2 are isotropic there,
+    # so the pivot must come from e_2. At y = 1 it is diag(2, 1).
+    Sp, (y,) = polynomial_ring(QQ, ["y"])
+    S, _ = quo(Sp, ideal(Sp, [y^2 - 1]))
+    at(M, s) = map_entries(e -> evaluate(lift(e), [QQ(s)]), M)
+    h = S(QQ(1, 2) * (1 - y))
+    M = matrix(S, 2, 2, [S(y + 1), h, h, S(QQ(1, 2) * (3 * y - 1))])
+    @test at(M, -1) == matrix(QQ, 2, 2, [0, 1, 1, -2])
+    @test at(M, 1) == matrix(QQ, 2, 2, [2, 0, 0, 1])
+    D = diagonalize_via_congruence(M)
+    @test iszero(D[1, 2]) && iszero(D[2, 1])
+    for s in (1, -1)
+        @test !iszero(det(at(D, s)))
+        @test is_isomorphic_form(GWClass(at(D, s)), GWClass(at(M, s)))
+    end
+end
+
 @testset "M2 Test 38 — multiplication matrix over the GF(4) tower" begin
     F4 = GF(2, 2)
     g = gen(F4)                                # g^2 + g + 1 == 0, M2's x

@@ -196,6 +196,17 @@ end
     @test hyperbolic_form(S) == GWClass(matrix(S, 2, 2, [S(1), S(0), S(0), S(-1)]))
     @test pfister_form(S, S(y)) == GWClass(matrix(S, 2, 2, [S(1), S(0), S(0), S(-y)]))
     @test gw_matrix(diagonal_form(Float64, QQ(1//2))) == [0.5;;]
+    # scalars of the coefficient field: rationals in characteristic 0; in
+    # characteristic p, elements of the field and rationals with a unit denominator
+    @test gw_matrix(diagonal_form(S, 1//2, QQ(3))) == diagonal_matrix(S, [S(QQ(1, 2)), S(3)])
+    @test gw_matrix(pfister_form(S, 1//2)) == diagonal_matrix(S, [S(1), S(QQ(-1, 2))])
+    @test_throws ErrorException diagonal_form(S, GF(5)(2))
+    F = GF(5)
+    Tp, (z,) = polynomial_ring(F, ["z"])
+    T, _ = quo(Tp, ideal(Tp, [z^2 - 1]))
+    @test gw_matrix(diagonal_form(T, F(2), 1//2)) == diagonal_matrix(T, [T(2), T(3)])
+    @test_throws ErrorException diagonal_form(T, GF(7)(2))
+    @test_throws ErrorException diagonal_form(T, 1//5)
 end
 
 @testset "Well-definedness rejections (M2 isWellDefinedGW error paths)" begin

@@ -52,7 +52,7 @@ function _reduce_aniso_dim3(beta::GWClass)
             return diagonal_form(QQ, a)
         end
     end
-    error("no splitting element found for a form of anisotropic dimension 3")
+    error("no splitting element found for a form of anisotropic dimension 3")  # COV_EXCL_LINE
 end
 
 # M2: getAnisotropicPartQQDimension2 — the anisotropic part when aniso dim == 2
