@@ -16,6 +16,9 @@ comments.
   ``C^∞`` map germ*, Annals of Mathematics, 1977.
 - [K77] G. Khimshiashvili, *The local degree of a smooth mapping*, Sakharth.
   SSR Mecn. Akad. Moambe, 1977.
+- [KW17] J. L. Kass and K. Wickelgren, *An arithmetic count of the lines on a
+  smooth cubic surface*, Compositio Math. 157 (2021), 677–709,
+  arXiv:1708.01175. Lemma and page numbers refer to arXiv version 1.
 - [KW19] J. L. Kass and K. Wickelgren, *The class of
   Eisenbud–Khimshiashvili–Levine is the local ``\mathbb{A}^1``-Brouwer
   degree*, Duke Mathematical Journal, 2019.
@@ -33,18 +36,28 @@ comments.
 
 ## Quadratic forms
 
-- [L05] T. Y. Lam, *Introduction to quadratic forms over fields*, Graduate
-  Studies in Mathematics 67, AMS, 2005.
+- [Lam05] T. Y. Lam, *Introduction to quadratic forms over fields*, Graduate
+  Studies in Mathematics 67, AMS, 2005. Also cited as [L05].
 - [MH73] J. Milnor and D. Husemoller, *Symmetric bilinear forms*,
   Springer-Verlag, 1973.
 - [S73] J. P. Serre, *A course in arithmetic*, Springer-Verlag, 1973.
+- [Voi13] J. Voight, *Identifying the matrix ring*, in *Quadratic and higher
+  degree forms*, Dev. Math. 31, Springer, 2013, 255–298.
 
 ## Quadratic forms over number fields
 
+- [KR21] P. Koprowski and B. Rothkegel, *The anisotropic part of a quadratic
+  form over a number field*, arXiv:2109.04172; Journal of Symbolic
+  Computation, 2023. Algorithm and page numbers refer to arXiv version 1.
 - [KC18] P. Koprowski and A. Czogała, *Computing with quadratic forms over
   number fields*, J. Symbolic Comput. 89 (2018), 129–145.
-- [KR23] P. Koprowski and B. Rothkegel, *The anisotropic part of a quadratic
-  form over a number field*, Journal of Symbolic Computation, 2023.
+- [Kop20] P. Koprowski, *CQF Magma package*, ACM Commun. Comput. Algebra 54
+  (2020), 53–56.
+- [DKR21] M. K. Darkey-Mensah, P. Koprowski and B. Rothkegel, *The
+  anisotropic part of a quadratic form over a global function field*,
+  ISSAC '21, 115–122.
+- [LW92] D. B. Leep and A. R. Wadsworth, *The Hasse norm theorem mod squares*,
+  J. Number Theory 42 (1992), 337–348.
 
 ## Polynomial systems
 

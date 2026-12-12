@@ -44,6 +44,16 @@ is_isomorphic_form(global_A1_degree(f), gw_direct_sum(d1, d2))   # true
 
 # Witt decomposition of a form
 sum_decomposition_string(GWClass(QQ[1 2 3; 2 4 5; 3 5 6]))       # "H + <1>"
+
+# Forms over a number field: invariants at places and the anisotropic part
+K, s = quadratic_field(-7)
+q = diagonal_form(K, (1, 1, 1, 1))          # anisotropic at the dyadic places
+anisotropic_dimension(q)                     # 4
+is_isomorphic_form(anisotropic_part(q), q)   # true
+
+P = prime_decomposition(maximal_order(K), 2)[1][1]
+local_anisotropic_dimension(q, P)            # 4   (the completion at P is Q₂)
+local_hilbert_symbol(-1, -1, P)              # -1
 ```
 
 The *unstable* degrees compute numerically over ``\mathbb{C}`` when given
@@ -59,7 +69,9 @@ global_unstable_A1_degree((x-1)*(x-2)*(x-3), (x-1)*(x-4))
 
 - **Guide** — how to work with the package:
   [Conventions and base fields](@ref) states what `==` means, how names are
-  chosen, and what is computed over each base field.
+  chosen, and what is computed over each base field;
+  [Forms over number fields](@ref) explains places, invariants at places and
+  the anisotropic part over a number field, with a worked example.
 - **Reference** — every exported function, grouped by task:
   [Classes and ring operations](@ref),
   [Building and decomposing forms](@ref),
@@ -67,5 +79,8 @@ global_unstable_A1_degree((x-1)*(x-2)*(x-3), (x-1)*(x-4))
   [Étale algebras and transfer](@ref), [Arithmetic methods](@ref)
   (Hilbert symbols and valuations), and
   [Computing A¹-Brouwer degrees](@ref).
+- **Internals** — [Koprowski–Rothkegel algorithms](@ref) lists the internal
+  functions implementing the algorithms of [KR21], one per numbered
+  algorithm, for readers of the source.
 - [Bibliography](@ref) collects the cited literature, and
   [Version history](@ref) lists the changes in each release.
